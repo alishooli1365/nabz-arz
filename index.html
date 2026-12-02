@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>نبض ارز</title>
+  <meta name="description" content="قیمت لحظه‌ای دلار، تتر، ارزها، طلا و سکه به تومان؛ دلار و تتر هر ثانیه بررسی می‌شوند.">
+  <meta name="theme-color" content="#0A1119">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230A1119'/%3E%3Cg fill='none' stroke='%233BD3C3' stroke-width='1.8'%3E%3Crect x='11' y='11' width='18' height='18' rx='2'/%3E%3Crect x='11' y='11' width='18' height='18' rx='2' transform='rotate(45 20 20)'/%3E%3C/g%3E%3Cpath d='M8 21h6l2-5 4 10 3-7 2 2h7' fill='none' stroke='%23F2B84B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://api.tgju.org" crossorigin>
+  <link rel="preconnect" href="https://api.bitpin.org" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Lalezar&family=Vazirmatn:wght@300..900&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try { var t = JSON.parse(localStorage.getItem('nabz:theme')); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- shared gradients used by the inline icons and sparklines -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="gFace" cx="34%" cy="28%" r="78%">
+        <stop offset="0" stop-color="#FFF3C4"/>
+        <stop offset=".45" stop-color="#F3C45C"/>
+        <stop offset="1" stop-color="#B17A1C"/>
+      </radialGradient>
+      <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFF6D8"/>
+        <stop offset="1" stop-color="#93600F"/>
+      </linearGradient>
+      <linearGradient id="spUp" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--up);stop-opacity:.28"/>
+        <stop offset="1" style="stop-color:var(--up);stop-opacity:0"/>
+      </linearGradient>
+      <linearGradient id="spDown" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--down);stop-opacity:.26"/>
+        <stop offset="1" style="stop-color:var(--down);stop-opacity:0"/>
+      </linearGradient>
+      <linearGradient id="spFlat" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--flat);stop-opacity:.22"/>
+        <stop offset="1" style="stop-color:var(--flat);stop-opacity:0"/>
+      </linearGradient>
+      <linearGradient id="gTurq" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--turq);stop-opacity:.30"/>
+        <stop offset="1" style="stop-color:var(--turq);stop-opacity:0"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span></div>
+
+  <div class="tape" aria-hidden="true"><div class="tape-track" id="tape-track"></div></div>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#usd">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="10.5" y="10.5" width="19" height="19" rx="2.5"/>
+            <rect x="10.5" y="10.5" width="19" height="19" rx="2.5" transform="rotate(45 20 20)"/>
+          </g>
+          <path class="beat" d="M6 21h7.5l2.3-5.6 4.3 11 3.1-8 1.9 2.6H34" pathLength="1" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">نبض ارز</span>
+      </a>
+      <nav class="nav" aria-label="بخش‌های صفحه">
+        <a href="#usd">دلار</a>
+        <a href="#currencies">ارزها</a>
+        <a href="#gold">طلا و سکه</a>
+        <a href="#crypto">رمزارز</a>
+        <a href="#all">همه ارزها</a>
+      </nav>
+      <div class="tools">
+        <div class="clock" title="ساعت تهران">
+          <span class="clock-time" id="clock-time">--:--:--</span>
+          <span class="clock-date" id="clock-date">&nbsp;</span>
+        </div>
+        <div class="seg" role="group" aria-label="واحد نمایش قیمت">
+          <button type="button" data-unit="toman" aria-pressed="true">تومان</button>
+          <button type="button" data-unit="rial" aria-pressed="false">ریال</button>
+        </div>
+        <button type="button" class="icon-btn" id="theme-btn" aria-label="تغییر پوسته">
+          <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ───────── Hero: the live dollar board ───────── -->
+    <section class="wrap hero" id="usd" aria-labelledby="usd-title">
+      <article class="panel board">
+        <div class="board-head">
+          <div class="asset">
+            <span class="flag" style="--s:50px"><span class="flag-fb">USD</span><img src="https://hatscripts.github.io/circle-flags/flags/us.svg" alt="" width="50" height="50" onerror="this.remove()"></span>
+            <div class="asset-txt">
+              <h1 id="usd-title">دلار آمریکا</h1>
+              <p class="asset-sub"><span class="code">USD</span><span>بازار آزاد تهران</span></p>
+            </div>
+          </div>
+          <div class="live" id="live" data-state="connecting">
+            <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="trk" cx="18" cy="18" r="14"/><circle class="swp" cx="18" cy="18" r="14" pathLength="100"/></svg>
+            <span id="live-text">در حال اتصال…</span>
+          </div>
+        </div>
+
+        <div class="alert" id="alert" role="status" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17.2v.1"/></svg>
+          <p><b>به منبع قیمت وصل نیستیم.</b> اتصال اینترنت را بررسی کنید؛ صفحه هر چند ثانیه خودش دوباره تلاش می‌کند.</p>
+        </div>
+
+        <div class="price-row" id="usd-price-row">
+          <div class="odo is-loading" id="usd-odo" aria-hidden="true"></div>
+          <span class="unit-big" data-unit-label>تومان</span>
+        </div>
+        <p class="sr-only" id="usd-sr" aria-live="polite"></p>
+
+        <div class="price-meta">
+          <span class="chip flat" id="usd-chg">—</span>
+          <span id="usd-chg-abs"></span>
+          <span class="muted">نسبت به پایانی روز قبل</span>
+        </div>
+
+        <div class="range">
+          <div class="range-top">
+            <span>کمترین روز <b id="usd-low">—</b></span>
+            <span>بیشترین روز <b id="usd-high">—</b></span>
+          </div>
+          <div class="range-bar"><span class="range-knob" id="usd-knob"></span></div>
+        </div>
+
+        <dl class="stats">
+          <div><dt>آخرین تغییر قیمت</dt><dd id="usd-time">—</dd></div>
+          <div><dt>پایانی روز قبل</dt><dd id="usd-prev">—</dd></div>
+          <div><dt>آخرین بررسی</dt><dd id="usd-checked">—</dd></div>
+        </dl>
+
+        <div class="chart-block">
+          <div class="chart-head">
+            <h2>روند قیمت دلار</h2>
+            <div class="tabs" role="tablist" aria-label="بازه نمودار دلار" id="usd-ranges">
+              <button type="button" role="tab" data-range="today">امروز</button>
+              <button type="button" role="tab" data-range="7">۷ روز</button>
+              <button type="button" role="tab" data-range="30">۱ ماه</button>
+              <button type="button" role="tab" data-range="90">۳ ماه</button>
+              <button type="button" role="tab" data-range="365">۱ سال</button>
+            </div>
+          </div>
+          <div class="chart" id="usd-chart"><p class="chart-empty">در حال بارگذاری نمودار…</p></div>
+        </div>
+      </article>
+
+      <aside class="rail" aria-label="تتر و مبدل">
+        <article class="panel tether is-loading" id="tether">
+          <div class="t-head">
+            <span class="coin" style="--c:#26A17B;--s:44px" aria-hidden="true">₮</span>
+            <div class="asset-txt">
+              <h2>تتر <span class="code">USDT</span></h2>
+              <p class="asset-sub">دفتر سفارش بیت‌پین · لحظه‌ای</p>
+            </div>
+            <span class="chip flat" id="usdt-chg" title="تغییر ۲۴ ساعته">—</span>
+          </div>
+          <div class="t-price"><span class="num" id="usdt-price">—</span><span class="unit" data-unit-label>تومان</span></div>
+          <p class="t-cap">میانگین بهترین پیشنهاد خرید و فروش</p>
+          <div class="book">
+            <div class="bid"><span>پیشنهاد خرید</span><b id="usdt-bid">—</b></div>
+            <div class="spr"><span>فاصله</span><b id="usdt-spread">—</b></div>
+            <div class="ask"><span>پیشنهاد فروش</span><b id="usdt-ask">—</b></div>
+          </div>
+          <div class="micro" id="usdt-micro">
+            <svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path class="a" d=""/><path class="l" d=""/></svg>
+            <span class="micro-dot" hidden></span>
+          </div>
+          <p class="t-foot"><span>دو دقیقه اخیر، ثانیه به ثانیه</span><span id="usdt-age">در حال اتصال…</span></p>
+        </article>
+
+        <article class="panel conv" id="converter">
+          <h2>مبدل</h2>
+          <form id="conv-form" novalidate>
+            <label class="lbl" for="conv-amt" id="conv-lbl">مقدار</label>
+            <div class="field">
+              <input id="conv-amt" name="amount" inputmode="decimal" autocomplete="off" spellcheck="false" value="100">
+              <span class="slot" id="conv-in-slot"><select id="conv-sel" aria-label="ارز یا دارایی"></select></span>
+            </div>
+            <div class="swap-row">
+              <span class="rule"></span>
+              <button type="button" class="swap" id="conv-swap" aria-label="جابه‌جایی جهت تبدیل">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v15M3.5 15.5 7 19l3.5-3.5M17 20V5M13.5 8.5 17 5l3.5 3.5"/></svg>
+              </button>
+              <span class="rule"></span>
+            </div>
+            <div class="field out">
+              <output id="conv-out" for="conv-amt conv-sel">—</output>
+              <span class="slot" id="conv-out-slot"><span class="unit-tag" id="conv-unit-tag">تومان</span></span>
+            </div>
+            <p class="conv-eq" id="conv-eq">&nbsp;</p>
+            <div class="quick" id="conv-quick" aria-label="مقدارهای آماده"></div>
+          </form>
+        </article>
+      </aside>
+    </section>
+
+    <!-- ───────── Popular currencies ───────── -->
+    <section class="wrap section" id="currencies" aria-labelledby="cur-title">
+      <div class="sec-head">
+        <div>
+          <h2 id="cur-title">ارزهای پرطرفدار</h2>
+          <p>نرخ بازار آزاد تهران که هر ۱۰ ثانیه تازه می‌شود. خط کوچک هر کارت روند ۳۰ روز اخیر است؛ روی هر ارز بزنید تا نمودار و جزئیاتش باز شود.</p>
+        </div>
+        <p class="src">منبع: <a href="https://www.tgju.org/currency" target="_blank" rel="noopener">tgju.org</a></p>
+      </div>
+      <div class="cards" id="pop-grid"></div>
+    </section>
+
+    <!-- ───────── Gold & coins ───────── -->
+    <section class="wrap section" id="gold" aria-labelledby="gold-title">
+      <div class="sec-head">
+        <div>
+          <h2 id="gold-title">طلا و سکه</h2>
+          <p>سکه و طلای بازار تهران به تومان، و انس جهانی طلا به دلار. هر ۱۵ ثانیه تازه می‌شود.</p>
+        </div>
+        <p class="src">منبع: <a href="https://www.tgju.org/gold-chart" target="_blank" rel="noopener">tgju.org</a></p>
+      </div>
+      <div class="cards" id="gold-grid"></div>
+    </section>
+
+    <!-- ───────── Crypto ───────── -->
+    <section class="wrap section" id="crypto" aria-labelledby="crypto-title">
+      <div class="sec-head">
+        <div>
+          <h2 id="crypto-title">رمزارزها</h2>
+          <p>قیمت به تومان در بازار بیت‌پین، همراه با تغییر و بازه ۲۴ ساعته. هر ۳۰ ثانیه تازه می‌شود.</p>
+        </div>
+        <p class="src">منبع: <a href="https://bitpin.ir" target="_blank" rel="noopener">bitpin</a></p>
+      </div>
+      <div class="cards" id="crypto-grid"></div>
+    </section>
+
+    <!-- ───────── Every currency ───────── -->
+    <section class="wrap section" id="all" aria-labelledby="all-title">
+      <div class="sec-head">
+        <div>
+          <h2 id="all-title">همه ارزها</h2>
+          <p>فهرست کامل نرخ‌های بازار آزاد. جستجو کنید، با سرستون‌ها مرتب کنید و روی هر ردیف بزنید تا نمودارش باز شود.</p>
+        </div>
+        <p class="src">منبع: <a href="https://www.tgju.org/currency" target="_blank" rel="noopener">tgju.org</a></p>
+      </div>
+      <div class="tbl-tools">
+        <label class="search" for="all-q">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="all-q" type="search" placeholder="جستجو: نام یا کد ارز، مثلاً یورو یا EUR" autocomplete="off" spellcheck="false">
+        </label>
+        <span class="muted" id="all-count"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl" id="all-table">
+          <thead>
+            <tr>
+              <th scope="col" data-col="name"><button type="button" class="th-btn" data-sort="name">ارز</button></th>
+              <th scope="col" data-col="price"><button type="button" class="th-btn" data-sort="price">قیمت (<span data-unit-label>تومان</span>)</button></th>
+              <th scope="col" data-col="pct"><button type="button" class="th-btn" data-sort="pct">تغییر</button></th>
+              <th scope="col" data-col="low" class="hide-sm"><button type="button" class="th-btn" data-sort="low">کمترین</button></th>
+              <th scope="col" data-col="high" class="hide-sm"><button type="button" class="th-btn" data-sort="high">بیشترین</button></th>
+              <th scope="col" class="hide-sm">آخرین تغییر</th>
+            </tr>
+          </thead>
+          <tbody id="all-body">
+            <tr class="loading-row"><td colspan="6">در حال دریافت نرخ‌ها…</td></tr>
+          </tbody>
+        </table>
+        <p class="tbl-empty" id="all-empty" hidden>ارزی با این نام پیدا نشد. نام فارسی یا کد سه‌حرفی را امتحان کنید.</p>
+      </div>
+      <button type="button" class="more" id="all-more" hidden>نمایش همه ارزها</button>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <div class="foot-brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="10.5" y="10.5" width="19" height="19" rx="2.5"/><rect x="10.5" y="10.5" width="19" height="19" rx="2.5" transform="rotate(45 20 20)"/></g><path d="M6 21h7.5l2.3-5.6 4.3 11 3.1-8 1.9 2.6H34" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">نبض ارز</span>
+    </div>
+    <p>نرخ ارز، طلا و سکه از <a href="https://www.tgju.org" target="_blank" rel="noopener">tgju.org</a> (بازار آزاد تهران) و قیمت تتر و رمزارزها از <a href="https://bitpin.ir" target="_blank" rel="noopener">بیت‌پین</a> خوانده می‌شود. دلار و تتر هر ثانیه بررسی می‌شوند، فهرست ارزها هر ۱۰ ثانیه، طلا و سکه هر ۱۵ ثانیه و رمزارزها هر ۳۰ ثانیه.</p>
+    <p class="muted">این قیمت‌ها برای اطلاع‌رسانی است. پیش از خرید یا فروش، نرخ نهایی را از صرافی یا بازار مورد نظرتان بپرسید.</p>
+  </footer>
+
+  <!-- ───────── Detail sheet ───────── -->
+  <dialog class="sheet" id="detail" aria-labelledby="d-name">
+    <div class="sheet-in">
+      <div class="d-head">
+        <div class="asset">
+          <span id="d-icon"></span>
+          <div class="asset-txt">
+            <h2 id="d-name">—</h2>
+            <p class="asset-sub" id="d-sub"></p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="d-close" aria-label="بستن">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="d-price">
+        <span class="num" id="d-price">—</span>
+        <span class="unit" id="d-unit">تومان</span>
+        <span class="chip flat" id="d-chg">—</span>
+      </div>
+      <dl class="stats d-stats">
+        <div><dt>کمترین روز</dt><dd id="d-low">—</dd></div>
+        <div><dt>بیشترین روز</dt><dd id="d-high">—</dd></div>
+        <div><dt>آخرین تغییر</dt><dd id="d-time">—</dd></div>
+      </dl>
+      <div class="chart-head">
+        <h3>روند قیمت</h3>
+        <div class="tabs" role="tablist" aria-label="بازه نمودار" id="d-ranges">
+          <button type="button" role="tab" data-range="7">۷ روز</button>
+          <button type="button" role="tab" data-range="30" aria-selected="true">۱ ماه</button>
+          <button type="button" role="tab" data-range="90">۳ ماه</button>
+          <button type="button" role="tab" data-range="365">۱ سال</button>
+        </div>
+      </div>
+      <div class="chart d-chart" id="d-chart"></div>
+      <div class="d-conv" id="d-conv"></div>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">برای دیدن قیمت‌های زنده، جاوااسکریپت مرورگر را روشن کنید.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
